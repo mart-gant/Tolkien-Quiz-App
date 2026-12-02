@@ -13,7 +13,7 @@ android {
         applicationId "com.gantkowski.tolkienquiz"
         minSdk 24
         targetSdk 36
-        versionCode 25
+        versionCode 30
         versionName "1.1.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -43,9 +43,10 @@ android {
     kotlinOptions {
         jvmTarget = '17'
     }
-    packaging {
+    packagingOptions {
         jniLibs {
             useLegacyPackaging = false
+            excludes += ['**/*.so']
         }
     }
     buildFeatures {

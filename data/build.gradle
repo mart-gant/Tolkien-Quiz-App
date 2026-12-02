@@ -21,9 +21,10 @@ android {
         jvmTarget = '17'
     }
 
-    packaging {
+    packagingOptions {
         jniLibs {
             useLegacyPackaging = false
+            excludes += ['**/*.so']
         }
     }
 }
