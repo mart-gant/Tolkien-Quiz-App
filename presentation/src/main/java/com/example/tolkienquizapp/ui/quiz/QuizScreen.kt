@@ -175,12 +175,14 @@ fun QuizContent(
             text = questionText,
             style = MaterialTheme.typography.headlineSmall,
             textAlign = TextAlign.Center,
-            modifier = Modifier.weight(1f)
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp)
         )
 
         Spacer(modifier = Modifier.height(16.dp))
         
-        Column(modifier = Modifier.weight(2f)) {
+        Column(modifier = Modifier.fillMaxWidth()) {
             OptionsList(
                 options = options,
                 selectedOptionIndex = selectedOptionIndex,
@@ -195,20 +197,20 @@ fun QuizContent(
                 enter = fadeIn() + expandVertically()
             ) {
                 Surface(
-                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f),
+                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f),
                     shape = MaterialTheme.shapes.medium,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = 12.dp)
                 ) {
-                    Column(modifier = Modifier.padding(12.dp)) {
+                    Column(modifier = Modifier.padding(14.dp)) {
                         Text(
                             text = "💡 Czy wiesz, że...?",
-                            style = MaterialTheme.typography.labelMedium,
+                            style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSecondaryContainer
                         )
-                        Spacer(modifier = Modifier.height(4.dp))
+                        Spacer(modifier = Modifier.height(6.dp))
                         Text(
                             text = loreNote,
                             style = MaterialTheme.typography.bodyMedium,
