@@ -150,6 +150,16 @@ fun MenuScreen(
             Text(stringResource(R.string.start_quiz))
         }
 
+        Spacer(modifier = Modifier.height(8.dp))
+
+        OutlinedButton(
+            onClick = { onStartQuiz(true, 15) },
+            modifier = Modifier.fillMaxWidth(0.7f),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.tertiary)
+        ) {
+            Text("🗡️ Dzienne Wyzwanie")
+        }
+
         Spacer(modifier = Modifier.height(24.dp))
 
         TextButton(onClick = { showAboutDialog = true }) {
