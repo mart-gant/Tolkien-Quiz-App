@@ -44,6 +44,8 @@ fun QuizScreen(
                         score = uiState.score,
                         total = uiState.questions.size,
                         wasSuddenDeathFailed = uiState.wasSuddenDeathFailed,
+                        isExtraLifeUsed = uiState.isExtraLifeUsed,
+                        onUseExtraLife = viewModel::useExtraLife,
                         onBackToMenu = onNavigateBack
                     )
                 } else if (uiState.questions.isNotEmpty()) {
@@ -56,6 +58,9 @@ fun QuizScreen(
                         correctAnswerIndex = currentQuestion.correctAnswerIndex,
                         showAnswerResult = uiState.showAnswerResult,
                         loreNote = currentQuestion.loreNote,
+                        hiddenOptionIndices = uiState.hiddenOptionIndices,
+                        is5050UsedForCurrentQuestion = uiState.is5050UsedForCurrentQuestion,
+                        onUse5050Hint = viewModel::use5050Hint,
                         onOptionSelected = viewModel::onOptionSelected,
                         onNextClicked = viewModel::onNextClicked,
                         questionNumber = uiState.currentQuestionIndex + 1,
@@ -110,6 +115,9 @@ fun QuizContent(
     correctAnswerIndex: Int,
     showAnswerResult: Boolean,
     loreNote: String = "",
+    hiddenOptionIndices: Set<Int> = emptySet(),
+    is5050UsedForCurrentQuestion: Boolean = false,
+    onUse5050Hint: () -> Unit = {},
     onOptionSelected: (Int) -> Unit,
     onNextClicked: () -> Unit,
     questionNumber: Int,
@@ -141,10 +149,39 @@ fun QuizContent(
         
         LinearProgressIndicator(
             progress = { questionNumber.toFloat() / totalQuestions },
-            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 8.dp),
             color = if (isSuddenDeath) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
             trackColor = MaterialTheme.colorScheme.surfaceVariant,
         )
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 4.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Surface(
+                color = MaterialTheme.colorScheme.tertiaryContainer,
+                shape = MaterialTheme.shapes.small
+            ) {
+                Text(
+                    text = category,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onTertiaryContainer
+                )
+            }
+
+            FilterChip(
+                selected = is5050UsedForCurrentQuestion,
+                onClick = onUse5050Hint,
+                enabled = !is5050UsedForCurrentQuestion && selectedOptionIndex == null && !isTimeUp,
+                label = { Text("🧪 Podpowiedź 50:50") }
+            )
+        }
 
         if (isSuddenDeath) {
             Text(
@@ -155,21 +192,7 @@ fun QuizContent(
             )
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
-        
-        Surface(
-            color = MaterialTheme.colorScheme.tertiaryContainer,
-            shape = MaterialTheme.shapes.small
-        ) {
-            Text(
-                text = category,
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onTertiaryContainer
-            )
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(12.dp))
         
         Text(
             text = questionText,
@@ -188,6 +211,7 @@ fun QuizContent(
                 selectedOptionIndex = selectedOptionIndex,
                 correctAnswerIndex = correctAnswerIndex,
                 showAnswerResult = showAnswerResult,
+                hiddenOptionIndices = hiddenOptionIndices,
                 onOptionSelected = onOptionSelected,
                 enabled = !isTimeUp && !showAnswerResult
             )
@@ -272,10 +296,13 @@ fun OptionsList(
     selectedOptionIndex: Int?,
     correctAnswerIndex: Int,
     showAnswerResult: Boolean,
+    hiddenOptionIndices: Set<Int> = emptySet(),
     onOptionSelected: (Int) -> Unit,
     enabled: Boolean
 ) {
     options.forEachIndexed { index, option ->
+        if (index in hiddenOptionIndices) return@forEachIndexed
+
         val isSelected = index == selectedOptionIndex
         val isCorrect = index == correctAnswerIndex
 
@@ -335,7 +362,14 @@ fun OptionsList(
 }
 
 @Composable
-fun QuizResult(score: Int, total: Int, wasSuddenDeathFailed: Boolean, onBackToMenu: () -> Unit) {
+fun QuizResult(
+    score: Int,
+    total: Int,
+    wasSuddenDeathFailed: Boolean,
+    isExtraLifeUsed: Boolean = false,
+    onUseExtraLife: () -> Unit = {},
+    onBackToMenu: () -> Unit
+) {
     val percentage = if (total > 0) (score.toFloat() / total * 100).toInt() else 0
     val (rankTitle, rankEmoji) = when {
         percentage == 100 -> "Prawdziwy Powiernik Pierścienia" to "💍"
@@ -388,7 +422,17 @@ fun QuizResult(score: Int, total: Int, wasSuddenDeathFailed: Boolean, onBackToMe
                 color = MaterialTheme.colorScheme.error,
                 textAlign = TextAlign.Center
             )
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(12.dp))
+
+            if (!isExtraLifeUsed) {
+                Button(
+                    onClick = onUseExtraLife,
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.tertiary),
+                    modifier = Modifier.padding(bottom = 12.dp)
+                ) {
+                    Text("❤️ Druga Szansa (Ożywienie)")
+                }
+            }
         }
 
         CircularProgressIndicator(

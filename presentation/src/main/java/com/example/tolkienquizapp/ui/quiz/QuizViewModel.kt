@@ -29,6 +29,9 @@ data class QuizUiState(
     val wasSuddenDeathFailed: Boolean = false,
     val isLoading: Boolean = true,
     val loadingQuote: String = "",
+    val hiddenOptionIndices: Set<Int> = emptySet(),
+    val is5050UsedForCurrentQuestion: Boolean = false,
+    val isExtraLifeUsed: Boolean = false,
 )
 
 @HiltViewModel
@@ -143,6 +146,42 @@ class QuizViewModel @Inject constructor(
         }
     }
 
+    fun use5050Hint() {
+        val state = _uiState.value
+        if (state.isTimeUp || state.isFinished || state.isLoading || state.showAnswerResult || state.is5050UsedForCurrentQuestion) return
+        val currentQuestion = state.questions.getOrNull(state.currentQuestionIndex) ?: return
+
+        val incorrectIndices = currentQuestion.options.indices.filter { it != currentQuestion.correctAnswerIndex }
+        val toHide = incorrectIndices.shuffled().take(2).toSet()
+
+        _uiState.update {
+            it.copy(
+                hiddenOptionIndices = toHide,
+                is5050UsedForCurrentQuestion = true
+            )
+        }
+    }
+
+    fun useExtraLife() {
+        val state = _uiState.value
+        if (state.isExtraLifeUsed) return
+
+        _uiState.update {
+            it.copy(
+                isFinished = false,
+                wasSuddenDeathFailed = false,
+                selectedOptionIndex = null,
+                showAnswerResult = false,
+                hiddenOptionIndices = emptySet(),
+                is5050UsedForCurrentQuestion = false,
+                isExtraLifeUsed = true,
+                timeLeft = defaultTimerSeconds,
+                isTimeUp = false
+            )
+        }
+        startTimer()
+    }
+
     fun onNextClicked() {
         timerJob?.cancel()
         val state = _uiState.value
@@ -173,6 +212,8 @@ class QuizViewModel @Inject constructor(
                     currentQuestionIndex = nextIndex,
                     selectedOptionIndex = null,
                     showAnswerResult = false,
+                    hiddenOptionIndices = emptySet(),
+                    is5050UsedForCurrentQuestion = false,
                     timeLeft = defaultTimerSeconds,
                     isTimeUp = false
                 )
