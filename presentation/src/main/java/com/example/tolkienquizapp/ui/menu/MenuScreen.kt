@@ -211,6 +211,8 @@ fun MenuScreen(
         TextButton(onClick = { showAboutDialog = true }) {
             Text(stringResource(R.string.about))
         }
+
+        Spacer(modifier = Modifier.height(48.dp))
     }
 
     if (showAboutDialog) {

@@ -268,6 +268,8 @@ fun QuizContent(
                 else stringResource(R.string.next)
             )
         }
+
+        Spacer(modifier = Modifier.height(48.dp))
     }
 }
 
@@ -473,6 +475,8 @@ fun QuizResult(
         ) {
             Text(stringResource(R.string.back_to_menu))
         }
+
+        Spacer(modifier = Modifier.height(48.dp))
     }
 }
 
