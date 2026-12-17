@@ -16,18 +16,21 @@ import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 
+import com.example.domain.usecase.UnlockNextRoundUseCase
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class QuizViewModelTest {
 
     private val getQuestionsUseCase: GetQuestionsUseCase = mockk()
     private val saveHighScoreUseCase: SaveHighScoreUseCase = mockk(relaxed = true)
+    private val unlockNextRoundUseCase: UnlockNextRoundUseCase = mockk(relaxed = true)
     private lateinit var viewModel: QuizViewModel
     
     private val testDispatcher = StandardTestDispatcher()
 
     private fun createViewModel(isSuddenDeath: Boolean = false) {
         val savedStateHandle = SavedStateHandle(mapOf("isSuddenDeath" to isSuddenDeath))
-        viewModel = QuizViewModel(getQuestionsUseCase, saveHighScoreUseCase, savedStateHandle)
+        viewModel = QuizViewModel(getQuestionsUseCase, saveHighScoreUseCase, unlockNextRoundUseCase, savedStateHandle)
     }
 
     @Before

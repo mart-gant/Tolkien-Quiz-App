@@ -19,10 +19,16 @@ class UserPreferences @Inject constructor(
     @param:ApplicationContext private val context: Context,
 ) {
     private val highScoreKey = intPreferencesKey("high_score")
+    private val unlockedRoundKey = intPreferencesKey("unlocked_round")
 
     val highScore: Flow<Int> = context.dataStore.data
         .map { preferences ->
             preferences[highScoreKey] ?: 0
+        }
+
+    val unlockedRound: Flow<Int> = context.dataStore.data
+        .map { preferences ->
+            preferences[unlockedRoundKey] ?: 1
         }
 
     suspend fun saveHighScore(score: Int) {
@@ -30,6 +36,15 @@ class UserPreferences @Inject constructor(
             val currentHighScore = preferences[highScoreKey] ?: 0
             if (score > currentHighScore) {
                 preferences[highScoreKey] = score
+            }
+        }
+    }
+
+    suspend fun unlockNextRound(currentRound: Int) {
+        context.dataStore.edit { preferences ->
+            val current = preferences[unlockedRoundKey] ?: 1
+            if (currentRound >= current && current < 4) {
+                preferences[unlockedRoundKey] = currentRound + 1
             }
         }
     }

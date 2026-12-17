@@ -49,6 +49,12 @@ class QuizRepositoryImpl @Inject constructor(
         userPreferences.saveHighScore(score)
     }
 
+    override fun getUnlockedRound(): Flow<Int> = userPreferences.unlockedRound
+
+    override suspend fun unlockNextRound(currentRound: Int) {
+        userPreferences.unlockNextRound(currentRound)
+    }
+
     private fun getInitialQuestions(): List<QuestionEntity> {
         return listOf(
             QuestionEntity(text = "How many Rings of Power were forged for the Elven-kings?", options = "One|Three|Seven|Nine", correctAnswerIndex = 1, category = "Lore", loreNote = "Three Rings for the Elven-kings under the sky: Narya, Nenya, and Vilya."),

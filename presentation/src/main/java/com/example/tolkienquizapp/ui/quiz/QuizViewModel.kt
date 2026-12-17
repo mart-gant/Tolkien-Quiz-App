@@ -38,11 +38,13 @@ data class QuizUiState(
 class QuizViewModel @Inject constructor(
     private val getQuestionsUseCase: GetQuestionsUseCase,
     private val saveHighScoreUseCase: SaveHighScoreUseCase,
+    private val unlockNextRoundUseCase: com.example.domain.usecase.UnlockNextRoundUseCase,
     private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
     private val isSuddenDeathMode: Boolean = savedStateHandle["isSuddenDeath"] ?: false
     private val defaultTimerSeconds: Int = savedStateHandle["timerSeconds"] ?: 15
+    private val currentRound: Int = savedStateHandle["roundId"] ?: 1
 
     // State restoration constants
     private companion object {
@@ -224,8 +226,14 @@ class QuizViewModel @Inject constructor(
 
     private fun finishQuiz(finalScore: Int? = null, failedSuddenDeath: Boolean = false) {
         val scoreToSave = finalScore ?: _uiState.value.score
+        val totalQuestions = _uiState.value.questions.size
+        val percentage = if (totalQuestions > 0) (scoreToSave.toFloat() / totalQuestions * 100).toInt() else 0
+
         viewModelScope.launch {
             saveHighScoreUseCase(scoreToSave)
+            if (percentage >= 70 && !failedSuddenDeath) {
+                unlockNextRoundUseCase(currentRound)
+            }
         }
         _uiState.update { 
             it.copy(
