@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import com.example.domain.model.Question
 import com.example.domain.usecase.GetQuestionsUseCase
 import com.example.domain.usecase.SaveHighScoreUseCase
+import com.example.domain.usecase.UnlockNextRoundUseCase
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -15,8 +16,6 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
-
-import com.example.domain.usecase.UnlockNextRoundUseCase
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class QuizViewModelTest {
@@ -116,5 +115,68 @@ class QuizViewModelTest {
         assertEquals(true, viewModel.uiState.value.isFinished)
         
         coVerify { saveHighScoreUseCase(2) }
+    }
+
+    @Test
+    fun `using 5050 hint hides two wrong options`() = runTest {
+        val questions = listOf(
+            Question(1, "Q1", listOf("A", "B", "C", "D"), 0, "Cat1")
+        )
+        coEvery { getQuestionsUseCase() } returns flowOf(questions)
+
+        createViewModel()
+        testDispatcher.scheduler.runCurrent()
+
+        viewModel.use5050Hint()
+        testDispatcher.scheduler.runCurrent()
+
+        val state = viewModel.uiState.value
+        assertEquals(2, state.hiddenOptionIndices.size)
+        assertEquals(true, state.is5050UsedForCurrentQuestion)
+        assertEquals(false, state.hiddenOptionIndices.contains(0))
+    }
+
+    @Test
+    fun `using extra life revives sudden death game`() = runTest {
+        createViewModel(isSuddenDeath = true)
+        testDispatcher.scheduler.runCurrent()
+
+        val firstQuestion = viewModel.uiState.value.questions[0]
+        val wrongIndex = if (firstQuestion.correctAnswerIndex == 0) 1 else 0
+
+        viewModel.onOptionSelected(wrongIndex)
+        testDispatcher.scheduler.advanceTimeBy(1300L)
+        testDispatcher.scheduler.runCurrent()
+
+        assertEquals(true, viewModel.uiState.value.isFinished)
+
+        viewModel.useExtraLife()
+        testDispatcher.scheduler.runCurrent()
+
+        val state = viewModel.uiState.value
+        assertEquals(false, state.isFinished)
+        assertEquals(false, state.wasSuddenDeathFailed)
+        assertEquals(true, state.isExtraLifeUsed)
+    }
+
+    @Test
+    fun `completing quiz with passing score unlocks next round`() = runTest {
+        createViewModel()
+        testDispatcher.scheduler.runCurrent()
+
+        val q1 = viewModel.uiState.value.questions[0]
+        viewModel.onOptionSelected(q1.correctAnswerIndex)
+        testDispatcher.scheduler.runCurrent()
+        viewModel.onNextClicked()
+        testDispatcher.scheduler.runCurrent()
+
+        val q2 = viewModel.uiState.value.questions[1]
+        viewModel.onOptionSelected(q2.correctAnswerIndex)
+        testDispatcher.scheduler.runCurrent()
+        viewModel.onNextClicked()
+        testDispatcher.scheduler.runCurrent()
+
+        assertEquals(true, viewModel.uiState.value.isFinished)
+        coVerify { unlockNextRoundUseCase(1) }
     }
 }
