@@ -16,6 +16,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.tolkienquizapp.ads.AdManager
 import com.example.tolkienquizapp.games.PlayGamesHelper
 import com.example.tolkienquizapp.notification.DailyQuizWorker
 import com.example.tolkienquizapp.ui.theme.TolkienQuizTheme
@@ -39,10 +40,16 @@ class MainActivity : ComponentActivity() {
         requestNotificationPermission()
         DailyQuizWorker.scheduleDailyNotification(this)
         PlayGamesHelper.initialize(this)
+        AdManager.initialize(this)
 
         setContent {
             TolkienQuizTheme {
-                TolkienQuizApp(onShowLeaderboard = { PlayGamesHelper.showLeaderboard(this) })
+                TolkienQuizApp(
+                    onShowLeaderboard = { PlayGamesHelper.showLeaderboard(this) },
+                    onShowRewardedAd = { onRewardEarned ->
+                        AdManager.showRewardedAd(this, onRewardEarned)
+                    }
+                )
             }
         }
     }
@@ -61,7 +68,10 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun TolkienQuizApp(onShowLeaderboard: () -> Unit = {}) {
+fun TolkienQuizApp(
+    onShowLeaderboard: () -> Unit = {},
+    onShowRewardedAd: (onRewardEarned: () -> Unit) -> Unit = { it() }
+) {
     val navController = rememberNavController()
     
     NavHost(
@@ -90,7 +100,8 @@ fun TolkienQuizApp(onShowLeaderboard: () -> Unit = {}) {
             )
         ) {
             QuizScreen(
-                onNavigateBack = { navController.popBackStack() }
+                onNavigateBack = { navController.popBackStack() },
+                onShowRewardedAd = onShowRewardedAd
             )
         }
     }

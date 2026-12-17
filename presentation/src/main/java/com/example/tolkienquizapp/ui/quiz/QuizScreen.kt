@@ -22,6 +22,7 @@ import com.example.tolkienquizapp.ui.theme.TolkienQuizTheme
 @Composable
 fun QuizScreen(
     onNavigateBack: () -> Unit,
+    onShowRewardedAd: (onRewardEarned: () -> Unit) -> Unit = { it() },
     viewModel: QuizViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -45,7 +46,7 @@ fun QuizScreen(
                         total = uiState.questions.size,
                         wasSuddenDeathFailed = uiState.wasSuddenDeathFailed,
                         isExtraLifeUsed = uiState.isExtraLifeUsed,
-                        onUseExtraLife = viewModel::useExtraLife,
+                        onUseExtraLife = { onShowRewardedAd { viewModel.useExtraLife() } },
                         onBackToMenu = onNavigateBack
                     )
                 } else if (uiState.questions.isNotEmpty()) {
@@ -60,7 +61,7 @@ fun QuizScreen(
                         loreNote = currentQuestion.loreNote,
                         hiddenOptionIndices = uiState.hiddenOptionIndices,
                         is5050UsedForCurrentQuestion = uiState.is5050UsedForCurrentQuestion,
-                        onUse5050Hint = viewModel::use5050Hint,
+                        onUse5050Hint = { onShowRewardedAd { viewModel.use5050Hint() } },
                         onOptionSelected = viewModel::onOptionSelected,
                         onNextClicked = viewModel::onNextClicked,
                         questionNumber = uiState.currentQuestionIndex + 1,
