@@ -31,6 +31,7 @@ data class QuizRoundInfo(
 @Composable
 fun MenuScreen(
     onStartQuiz: (isSuddenDeath: Boolean, timerSeconds: Int) -> Unit,
+    onShowLeaderboard: () -> Unit = {},
     viewModel: MenuViewModel = hiltViewModel()
 ) {
     val highScore by viewModel.highScore.collectAsState()
@@ -194,6 +195,15 @@ fun MenuScreen(
             colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.tertiary)
         ) {
             Text("🗡️ Dzienne Wyzwanie")
+        }
+
+        Spacer(modifier = Modifier.height(6.dp))
+
+        ElevatedButton(
+            onClick = onShowLeaderboard,
+            modifier = Modifier.fillMaxWidth(0.8f)
+        ) {
+            Text("🏆 Tabela Wyników")
         }
 
         Spacer(modifier = Modifier.height(16.dp))

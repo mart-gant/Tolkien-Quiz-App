@@ -13,8 +13,8 @@ android {
         applicationId "com.gantkowski.tolkienquiz"
         minSdk 24
         targetSdk 36
-        versionCode 55
-        versionName "1.4.0"
+        versionCode 60
+        versionName "1.5.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -76,6 +76,7 @@ dependencies {
     implementation 'androidx.lifecycle:lifecycle-viewmodel-compose:2.7.0'
     implementation 'androidx.core:core-splashscreen:1.0.1'
     implementation 'androidx.work:work-runtime-ktx:2.9.0'
+    implementation 'com.google.android.gms:play-services-games-v2:20.1.2'
 
     // Hilt
     implementation 'com.google.dagger:hilt-android:2.50'

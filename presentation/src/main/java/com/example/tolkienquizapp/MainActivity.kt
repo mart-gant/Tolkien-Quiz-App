@@ -16,6 +16,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.tolkienquizapp.games.PlayGamesHelper
 import com.example.tolkienquizapp.notification.DailyQuizWorker
 import com.example.tolkienquizapp.ui.theme.TolkienQuizTheme
 import com.example.tolkienquizapp.ui.menu.MenuScreen
@@ -37,10 +38,11 @@ class MainActivity : ComponentActivity() {
 
         requestNotificationPermission()
         DailyQuizWorker.scheduleDailyNotification(this)
+        PlayGamesHelper.initialize(this)
 
         setContent {
             TolkienQuizTheme {
-                TolkienQuizApp()
+                TolkienQuizApp(onShowLeaderboard = { PlayGamesHelper.showLeaderboard(this) })
             }
         }
     }
@@ -59,7 +61,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun TolkienQuizApp() {
+fun TolkienQuizApp(onShowLeaderboard: () -> Unit = {}) {
     val navController = rememberNavController()
     
     NavHost(
@@ -70,7 +72,8 @@ fun TolkienQuizApp() {
             MenuScreen(
                 onStartQuiz = { isSuddenDeath, timerSeconds -> 
                     navController.navigate(Screen.Quiz.createRoute(isSuddenDeath, timerSeconds)) 
-                }
+                },
+                onShowLeaderboard = onShowLeaderboard
             )
         }
         composable(
