@@ -373,6 +373,13 @@ fun QuizResult(
     onUseExtraLife: () -> Unit = {},
     onBackToMenu: () -> Unit
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    LaunchedEffect(score) {
+        (context as? android.app.Activity)?.let { activity ->
+            com.example.tolkienquizapp.games.PlayGamesHelper.submitScore(activity, score)
+        }
+    }
+
     val percentage = if (total > 0) (score.toFloat() / total * 100).toInt() else 0
     val (rankTitle, rankEmoji) = when {
         percentage == 100 -> "Prawdziwy Powiernik Pierścienia" to "💍"
