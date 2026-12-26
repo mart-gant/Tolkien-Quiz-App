@@ -5,6 +5,19 @@ plugins {
     id 'com.google.devtools.ksp'
 }
 
+def releaseSigning = [
+    storeFile: System.getenv("RELEASE_STORE_FILE"),
+    storePassword: System.getenv("RELEASE_STORE_PASSWORD"),
+    keyAlias: System.getenv("RELEASE_KEY_ALIAS"),
+    keyPassword: System.getenv("RELEASE_KEY_PASSWORD")
+]
+def hasReleaseSigning = releaseSigning.values().every { it != null && !it.isEmpty() }
+def hasPartialReleaseSigning = releaseSigning.values().any { it != null && !it.isEmpty() }
+
+if (hasPartialReleaseSigning && !hasReleaseSigning) {
+    throw new GradleException("Set all RELEASE_STORE_FILE, RELEASE_STORE_PASSWORD, RELEASE_KEY_ALIAS, and RELEASE_KEY_PASSWORD environment variables to sign release builds.")
+}
+
 android {
     namespace 'com.example.tolkienquizapp'
     compileSdk 36
@@ -20,17 +33,21 @@ android {
     }
 
     signingConfigs {
-        release {
-            storeFile file("../keystore/release.keystore")
-            storePassword "TolkienQuiz2026!"
-            keyAlias "tolkienquizkey"
-            keyPassword "TolkienQuiz2026!"
+        if (hasReleaseSigning) {
+            release {
+                storeFile file(releaseSigning.storeFile)
+                storePassword releaseSigning.storePassword
+                keyAlias releaseSigning.keyAlias
+                keyPassword releaseSigning.keyPassword
+            }
         }
     }
 
     buildTypes {
         release {
-            signingConfig signingConfigs.release
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
