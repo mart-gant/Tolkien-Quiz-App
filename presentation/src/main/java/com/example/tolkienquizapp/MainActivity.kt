@@ -83,7 +83,13 @@ fun TolkienQuizApp(
                 onStartQuiz = { isSuddenDeath, timerSeconds, roundId -> 
                     navController.navigate(Screen.Quiz.createRoute(isSuddenDeath, timerSeconds, roundId)) 
                 },
+                onOpenCodex = { navController.navigate(Screen.Codex.route) },
                 onShowLeaderboard = onShowLeaderboard
+            )
+        }
+        composable(Screen.Codex.route) {
+            com.example.tolkienquizapp.ui.codex.CodexScreen(
+                onNavigateBack = { navController.popBackStack() }
             )
         }
         composable(

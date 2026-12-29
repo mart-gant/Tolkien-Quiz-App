@@ -31,6 +31,7 @@ data class QuizRoundInfo(
 @Composable
 fun MenuScreen(
     onStartQuiz: (isSuddenDeath: Boolean, timerSeconds: Int, roundId: Int) -> Unit,
+    onOpenCodex: () -> Unit = {},
     onShowLeaderboard: () -> Unit = {},
     viewModel: MenuViewModel = hiltViewModel()
 ) {
@@ -204,6 +205,15 @@ fun MenuScreen(
             modifier = Modifier.fillMaxWidth(0.8f)
         ) {
             Text("🏆 Tabela Wyników")
+        }
+
+        Spacer(modifier = Modifier.height(6.dp))
+
+        OutlinedButton(
+            onClick = onOpenCodex,
+            modifier = Modifier.fillMaxWidth(0.8f)
+        ) {
+            Text("📜 Księga Wiedzy Śródziemia")
         }
 
         Spacer(modifier = Modifier.height(16.dp))
