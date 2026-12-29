@@ -80,8 +80,8 @@ fun TolkienQuizApp(
     ) {
         composable(Screen.Menu.route) {
             MenuScreen(
-                onStartQuiz = { isSuddenDeath, timerSeconds -> 
-                    navController.navigate(Screen.Quiz.createRoute(isSuddenDeath, timerSeconds)) 
+                onStartQuiz = { isSuddenDeath, timerSeconds, roundId -> 
+                    navController.navigate(Screen.Quiz.createRoute(isSuddenDeath, timerSeconds, roundId)) 
                 },
                 onShowLeaderboard = onShowLeaderboard
             )
@@ -96,6 +96,10 @@ fun TolkienQuizApp(
                 navArgument("timerSeconds") {
                     type = NavType.IntType
                     defaultValue = 15
+                },
+                navArgument("roundId") {
+                    type = NavType.IntType
+                    defaultValue = 1
                 }
             )
         ) {

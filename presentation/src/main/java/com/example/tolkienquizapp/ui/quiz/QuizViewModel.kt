@@ -72,12 +72,13 @@ class QuizViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
             
-            getQuestionsUseCase().collect { questions ->
-                if (questions.isNotEmpty()) {
-                    // In a production app, we might want to save the shuffled seed 
-                    // to SavedStateHandle to keep the same order after process death
+            getQuestionsUseCase().collect { allQuestions ->
+                if (allQuestions.isNotEmpty()) {
+                    val startIndex = ((currentRound - 1) * 10).coerceAtMost(allQuestions.size - 1)
+                    val roundQuestions = allQuestions.drop(startIndex).take(10).ifEmpty { allQuestions.take(10) }
+
                     _uiState.update { it.copy(
-                        questions = questions, // Using stable order from DB for now
+                        questions = roundQuestions,
                         isLoading = false
                     ) }
                     

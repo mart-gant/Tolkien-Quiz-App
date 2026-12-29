@@ -30,7 +30,7 @@ data class QuizRoundInfo(
 
 @Composable
 fun MenuScreen(
-    onStartQuiz: (isSuddenDeath: Boolean, timerSeconds: Int) -> Unit,
+    onStartQuiz: (isSuddenDeath: Boolean, timerSeconds: Int, roundId: Int) -> Unit,
     onShowLeaderboard: () -> Unit = {},
     viewModel: MenuViewModel = hiltViewModel()
 ) {
@@ -181,7 +181,7 @@ fun MenuScreen(
         }
 
         Button(
-            onClick = { onStartQuiz(isSuddenDeath, currentRound.timerSeconds) },
+            onClick = { onStartQuiz(isSuddenDeath, currentRound.timerSeconds, currentRound.id) },
             modifier = Modifier.fillMaxWidth(0.8f)
         ) {
             Text("Rozpocznij: ${currentRound.title}")
@@ -190,7 +190,7 @@ fun MenuScreen(
         Spacer(modifier = Modifier.height(6.dp))
 
         OutlinedButton(
-            onClick = { onStartQuiz(true, 15) },
+            onClick = { onStartQuiz(true, 15, currentRound.id) },
             modifier = Modifier.fillMaxWidth(0.8f),
             colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.tertiary)
         ) {
